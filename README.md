@@ -7,23 +7,27 @@
 1. 打开 `index.html` 即可本地预览。
 2. 文章数据存放在 `data/posts.json`，入口页由 `app.js` 渲染，单篇文章页由 `post.js` 渲染。
 
-## 添加或修改文章（更简单）
+## 在网页上编辑/发布（推荐迁移到 Netlify）
 
-**小白友好：运行一条命令，按提示输入即可。**
+已经内置了 Decap CMS（原 Netlify CMS），访问 `/admin/` 可在网页里增删文章。要让“只有你能编辑、其他人只读”，建议将站点托管到 Netlify 并开启身份验证：
+
+1. 在 Netlify 创建站点，选择 GitHub 仓库 `JustinFlex/diary-notes-pages`，构建命令留空，发布目录 `/`。
+2. 启用 **Netlify Identity**（Settings → Identity → Enable Identity），添加你的邮箱为成员，并在 Registration 里选择 “Invite only”。
+3. 在 Identity 的 **Git Gateway** 里点击 “Enable Git Gateway”。
+4. 打开 `admin/config.yml`，把 `backend.name` 改成 `git-gateway`，并推送更新。
+5. 之后访问 `https://你的Netlify域名/admin/` 登录即可在网页里编辑，提交后自动写回 GitHub 仓库并触发部署。
+
+若坚持用 GitHub Pages，也可以用 GitHub OAuth + 轻量代理（netlify-cms-github-oauth-provider 等）。配置大致为：
+- 保持 `backend.name: github`，在 `admin/config.yml` 填上 `base_url`/`auth_endpoint` 指向你的 OAuth 代理。再创建一个 GitHub OAuth App，回调地址指向该代理。
+- 代理可以部署在 Render/Fly/Cloudflare Workers，开源实现参考 https://github.com/joemasilotti/netlify-cms-github-oauth-provider 。
+
+## 继续用命令行添加文章（备用）
 
 ```bash
 node tools/addPost.js
 ```
 
-提示会让你输入：
-- 标题、标签、日期（默认今天）
-- slug（可以留空自动生成）
-- 摘要
-- 正文：逐行输入，空行分段，输入单独的 `.` 结束。带 `> ` 的行会变成引用。
-
-脚本会自动写入 `data/posts.json` 并按日期排序。再 `git add/commit/push`，几分钟后 GitHub Pages 自动更新。
-
-如果你想手工编辑，也可以直接改 `data/posts.json`，字段格式与脚本写入一致。
+按提示输入标题/标签/摘要/正文，正文支持 Markdown，空行分段；输入单独的 `.` 结束。脚本会写入 `data/posts.json` 并按日期排序，然后你再 `git add/commit/push` 即可。
 
 ## 部署到 GitHub Pages
 

@@ -42,7 +42,7 @@ function renderPost() {
   tagEl.textContent = found.tag;
   titleEl.textContent = found.title;
   metaEl.textContent = `${formatFullDate(found.date)} · 约 ${estimateMinutes(found.content)} 分钟`;
-  bodyEl.innerHTML = found.content;
+  bodyEl.innerHTML = toHtml(found.content || '');
 }
 
 function renderSidebar() {
@@ -148,7 +148,7 @@ function formatShortDate(dateStr) {
 }
 
 function estimateMinutes(html) {
-  const text = html.replace(/<[^>]+>/g, '');
+  const text = toHtml(html || '').replace(/<[^>]+>/g, ' ');
   const minutes = Math.max(1, Math.round(text.length / 350));
   return minutes;
 }
@@ -160,4 +160,11 @@ function setupMenuToggle() {
   const closeMenu = () => page.classList.remove('sidebar-open');
   if (toggle) toggle.addEventListener('click', () => page.classList.toggle('sidebar-open'));
   if (overlay) overlay.addEventListener('click', closeMenu);
+}
+
+function toHtml(md) {
+  if (window.marked) {
+    return window.marked.parse(md);
+  }
+  return md;
 }
