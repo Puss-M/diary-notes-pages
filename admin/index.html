@@ -1,12 +1,255 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>内容管理 | 日常留声</title>
-    <link rel="stylesheet" href="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.css" />
-  </head>
-  <body>
-    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>后台管理 | 日常留声</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f7f7fb; margin: 0; padding: 0; color: #0f172a; }
+    header { padding: 20px; background: #0f172a; color: #fff; }
+    main { max-width: 960px; margin: 20px auto; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 14px 40px rgba(0,0,0,0.08); }
+    .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    label { font-weight: 600; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #d6dae1; border-radius: 8px; font-size: 14px; }
+    textarea { min-height: 180px; resize: vertical; font-family: 'SFMono-Regular', Menlo, monospace; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .primary { background: #2563eb; color: #fff; }
+    .ghost { background: #e5e7eb; color: #111827; }
+    .danger { background: #dc2626; color: #fff; }
+    #postList { margin-top: 12px; max-height: 240px; overflow: auto; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; }
+    .item { padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+    .item:hover { background: #f3f4f6; }
+    .item.active { background: #dbeafe; }
+    .status { margin-top: 10px; font-size: 13px; color: #6b7280; }
+    .pill { display: inline-flex; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 20px; background: #eef2ff; color: #4338ca; font-size: 13px; }
+    .two-col { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>日常留声 · 简易后台</h2>
+    <p>输入管理口令 → 拉取文章 → 编辑或新增 → 保存即自动提交到仓库并触发 Vercel 部署。</p>
+  </header>
+  <main>
+    <section class="row">
+      <div style="flex:1; min-width:240px;">
+        <label for="token">管理口令（保存在浏览器本地，不会上传）</label>
+        <input id="token" type="password" placeholder="请输入 ADMIN_TOKEN" />
+      </div>
+      <div class="row" style="gap:8px;">
+        <button class="primary" id="saveToken">保存口令</button>
+        <button class="ghost" id="loadPosts">拉取文章</button>
+        <button class="ghost" id="newPost">新建文章</button>
+      </div>
+    </section>
+
+    <div class="status" id="status">未操作</div>
+
+    <section class="two-col" style="margin-top:16px;">
+      <div>
+        <div class="pill">文章列表（点击编辑）</div>
+        <div id="postList"></div>
+      </div>
+      <div>
+        <div class="pill">编辑区</div>
+        <div style="margin-top:10px; display:grid; gap:10px;">
+          <div>
+            <label>标题</label>
+            <input id="title" />
+          </div>
+          <div class="two-col">
+            <div>
+              <label>Slug (URL 唯一标识)</label>
+              <input id="slug" />
+            </div>
+            <div>
+              <label>标签</label>
+              <input id="tag" />
+            </div>
+          </div>
+          <div>
+            <label>日期 (YYYY-MM-DD)</label>
+            <input id="date" />
+          </div>
+          <div>
+            <label>摘要</label>
+            <textarea id="summary" style="min-height:80px;"></textarea>
+          </div>
+          <div>
+            <label>正文 (Markdown)</label>
+            <textarea id="content"></textarea>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button class="primary" id="save">保存</button>
+            <button class="danger" id="delete">删除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      token: localStorage.getItem('cmsToken') || '',
+      posts: [],
+      current: -1,
+    };
+
+    const els = {
+      status: document.getElementById('status'),
+      token: document.getElementById('token'),
+      postList: document.getElementById('postList'),
+      title: document.getElementById('title'),
+      slug: document.getElementById('slug'),
+      tag: document.getElementById('tag'),
+      date: document.getElementById('date'),
+      summary: document.getElementById('summary'),
+      content: document.getElementById('content'),
+    };
+
+    if (state.token) {
+      els.token.value = state.token;
+    }
+
+    document.getElementById('saveToken').onclick = () => {
+      state.token = els.token.value.trim();
+      localStorage.setItem('cmsToken', state.token);
+      setStatus('已保存口令');
+    };
+
+    document.getElementById('loadPosts').onclick = async () => {
+      await fetchPosts();
+    };
+
+    document.getElementById('newPost').onclick = () => {
+      state.current = -1;
+      setForm({ title: '', slug: '', tag: '日常', date: today(), summary: '', content: '' });
+      highlight();
+    };
+
+    document.getElementById('save').onclick = () => saveCurrent();
+    document.getElementById('delete').onclick = () => deleteCurrent();
+
+    async function fetchPosts() {
+      if (!state.token) {
+        return setStatus('请先输入口令');
+      }
+      setStatus('拉取文章中...');
+      const res = await fetch('/api/posts', {
+        headers: { Authorization: `Bearer ${state.token}` },
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        return setStatus('拉取失败: ' + text);
+      }
+      const data = await res.json();
+      state.posts = data.posts || [];
+      renderList();
+      setStatus(`拉取成功，共 ${state.posts.length} 篇`);
+    }
+
+    function renderList() {
+      els.postList.innerHTML = '';
+      state.posts.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'item' + (idx === state.current ? ' active' : '');
+        div.textContent = `${p.date} · ${p.title}`;
+        div.onclick = () => {
+          state.current = idx;
+          setForm(p);
+          highlight();
+        };
+        els.postList.appendChild(div);
+      });
+    }
+
+    function setForm(p) {
+      els.title.value = p.title || '';
+      els.slug.value = p.slug || '';
+      els.tag.value = p.tag || '';
+      els.date.value = p.date || today();
+      els.summary.value = p.summary || '';
+      els.content.value = p.content || '';
+    }
+
+    function collectForm() {
+      return {
+        title: els.title.value.trim(),
+        slug: els.slug.value.trim() || slugify(els.title.value),
+        tag: els.tag.value.trim() || '日常',
+        date: els.date.value.trim() || today(),
+        summary: els.summary.value.trim(),
+        content: els.content.value.trim(),
+      };
+    }
+
+    async function saveCurrent() {
+      if (!state.token) return setStatus('请先输入口令');
+      const post = collectForm();
+      if (!post.title || !post.slug) return setStatus('标题和 slug 不能为空');
+
+      if (state.current === -1) {
+        state.posts.push(post);
+      } else {
+        state.posts[state.current] = post;
+      }
+
+      sortPosts();
+      renderList();
+      highlight();
+
+      setStatus('保存中...');
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${state.token}`,
+        },
+        body: JSON.stringify({ posts: state.posts, message: `update: ${post.title}` }),
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        return setStatus('保存失败: ' + text);
+      }
+      setStatus('保存成功，Vercel 将自动重建站点');
+    }
+
+    async function deleteCurrent() {
+      if (state.current === -1) return setStatus('请先选择一篇文章');
+      if (!confirm('确定删除这篇文章吗？')) return;
+      state.posts.splice(state.current, 1);
+      state.current = -1;
+      renderList();
+      setForm({ title: '', slug: '', tag: '日常', date: today(), summary: '', content: '' });
+      await saveCurrent();
+    }
+
+    function sortPosts() {
+      state.posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function highlight() {
+      Array.from(els.postList.children).forEach((child, idx) => {
+        child.className = 'item' + (idx === state.current ? ' active' : '');
+      });
+    }
+
+    function setStatus(text) {
+      els.status.textContent = text;
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function slugify(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\u4e00-\u9fa5\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+    }
+  </script>
+</body>
 </html>

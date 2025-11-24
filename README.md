@@ -7,19 +7,23 @@
 1. 打开 `index.html` 即可本地预览。
 2. 文章数据存放在 `data/posts.json`，入口页由 `app.js` 渲染，单篇文章页由 `post.js` 渲染。
 
-## 在网页上编辑/发布（推荐迁移到 Netlify）
+## 在网页上编辑/发布（Vercel + 自定义口令，推荐）
 
-已经内置了 Decap CMS（原 Netlify CMS），访问 `/admin/` 可在网页里增删文章。要让“只有你能编辑、其他人只读”，建议将站点托管到 Netlify 并开启身份验证：
+我们用一个 Vercel Serverless API 写回 GitHub 仓库，编辑时只需输入你设定的口令（存放在 Vercel 环境变量，不会写入仓库），访客仍然只读：
 
-1. 在 Netlify 创建站点，选择 GitHub 仓库 `JustinFlex/diary-notes-pages`，构建命令留空，发布目录 `/`。
-2. 启用 **Netlify Identity**（Settings → Identity → Enable Identity），添加你的邮箱为成员，并在 Registration 里选择 “Invite only”。
-3. 在 Identity 的 **Git Gateway** 里点击 “Enable Git Gateway”。
-4. 打开 `admin/config.yml`，把 `backend.name` 改成 `git-gateway`，并推送更新。
-5. 之后访问 `https://你的Netlify域名/admin/` 登录即可在网页里编辑，提交后自动写回 GitHub 仓库并触发部署。
+1. 在 Vercel 导入仓库 `JustinFlex/diary-notes-pages`，Framework 选 “Other”，Build Command 留空，Output `/`。
+2. 在 Vercel 项目里设置环境变量（Production/Preview 同步）：
+   - `ADMIN_TOKEN`：你自定义的后台口令（强密码，别写进仓库）。
+   - `GITHUB_TOKEN`：GitHub Personal Access Token（repo 权限），用于 API 提交 `data/posts.json`。
+   - 可选：`REPO_OWNER`、`REPO_NAME`、`REPO_BRANCH`（默认分别为 JustinFlex、diary-notes-pages、main）。
+3. 部署完成后，访问 `https://你的-vercel-域名/admin/`：
+   - 输入 `ADMIN_TOKEN`，点“保存口令”。
+   - 点“拉取文章”，选择一篇或点“新建文章”，编辑后“保存”。
+   - 会通过 `/api/posts` 提交到仓库并触发 Vercel 重新部署，几分钟后前台自动更新。
 
-若坚持用 GitHub Pages，也可以用 GitHub OAuth + 轻量代理（netlify-cms-github-oauth-provider 等）。配置大致为：
-- 保持 `backend.name: github`，在 `admin/config.yml` 填上 `base_url`/`auth_endpoint` 指向你的 OAuth 代理。再创建一个 GitHub OAuth App，回调地址指向该代理。
-- 代理可以部署在 Render/Fly/Cloudflare Workers，开源实现参考 https://github.com/joemasilotti/netlify-cms-github-oauth-provider 。
+安全说明：
+- 口令和 GitHub Token 只放在 Vercel 环境变量里，仓库和前端代码不会包含密钥。
+- 前端调用 API 时用 `Authorization: Bearer <ADMIN_TOKEN>`，请勿泄露口令；如有泄露，旋即在 Vercel 换一个新的 `ADMIN_TOKEN`。
 
 ## 继续用命令行添加文章（备用）
 
