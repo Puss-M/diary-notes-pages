@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>日记与笔记 | 你的名字</title>
+  <meta name="description" content="记录日常、阅读与思考的个人日记/博客。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page" data-page="home">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="overlay" data-close-menu></div>
+  <button class="menu-toggle" aria-label="打开导航"><span></span></button>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>日常留声</h1>
+      <span class="sub">Diary / Blog</span>
+    </div>
+    <p class="tagline">用文字把一天的温度留住，哪怕只是街角一束光。</p>
+
+    <div class="search">
+      <span class="icon">⌕</span>
+      <input id="searchInput" type="search" placeholder="搜索标题、标签或关键词" />
+    </div>
+
+    <div class="tags" id="tagList" aria-label="标签"></div>
+
+    <div class="stats" id="stats">
+      <div>正在加载文章...</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div>只读公开 | 作者可编辑</div>
+      <div>© 2025 日常留声</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="hero">
+      <p class="eyebrow">Daily Notes</p>
+      <h1>世界喧哗时，写字是一种安静的反抗。</h1>
+      <p class="lede">记录碎片化的感受、读书时的涟漪、与深夜的自我对话。你的脚步停留在哪里，文字就在哪里发光。</p>
+      <div class="capsule">最近更新：<span id="latestDate">加载中...</span></div>
+    </header>
+
+    <section id="postList" class="post-list" aria-live="polite">
+      <div class="empty-state">正在加载文章 ...</div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

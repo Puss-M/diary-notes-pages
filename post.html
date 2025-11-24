@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文章 | 日记与笔记</title>
+  <meta name="description" content="个人日记/博客文章页面" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page" data-page="post">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="overlay" data-close-menu></div>
+  <button class="menu-toggle" aria-label="打开导航"><span></span></button>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>日常留声</h1>
+      <span class="sub">Diary / Blog</span>
+    </div>
+    <p class="tagline">写给未来的自己，也写给同频的陌生人。</p>
+
+    <div class="search">
+      <span class="icon">⌕</span>
+      <input id="searchInput" type="search" placeholder="搜索标题、标签或关键词" />
+    </div>
+
+    <div class="tags" id="tagList" aria-label="标签"></div>
+
+    <div class="stats" id="stats">
+      <div>正在加载文章...</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div>只读公开 | 作者可编辑</div>
+      <div>© 2025 日常留声</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <a class="back-link" href="index.html">← 返回文章列表</a>
+    <article class="article" id="article">
+      <div class="pill" id="postTag">标签</div>
+      <h1 id="postTitle">加载中...</h1>
+      <div class="meta" id="postMeta">日期 / 阅读时间</div>
+      <div class="body" id="postBody">正在加载正文...</div>
+    </article>
+
+    <section class="related" id="relatedSection">
+      <h3>同类文章</h3>
+      <div id="relatedList" class="post-list"></div>
+    </section>
+  </main>
+
+  <script src="post.js"></script>
+</body>
+</html>
