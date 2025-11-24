@@ -7,22 +7,23 @@
 1. 打开 `index.html` 即可本地预览。
 2. 文章数据存放在 `data/posts.json`，入口页由 `app.js` 渲染，单篇文章页由 `post.js` 渲染。
 
-## 添加或修改文章
+## 添加或修改文章（更简单）
 
-编辑 `data/posts.json`，每一篇文章遵循以下字段：
+**小白友好：运行一条命令，按提示输入即可。**
 
-```json
-{
-  "title": "文章标题",
-  "slug": "URL slug，需唯一，例：2025-11-24-my-post",
-  "tag": "标签名称",
-  "date": "YYYY-MM-DD",
-  "summary": "列表页摘要",
-  "content": "<p>支持基础 HTML 段落与引用…</p>"
-}
+```bash
+node tools/addPost.js
 ```
 
-保存后直接刷新页面即可看到更新；GitHub Pages 上无需额外构建流程。
+提示会让你输入：
+- 标题、标签、日期（默认今天）
+- slug（可以留空自动生成）
+- 摘要
+- 正文：逐行输入，空行分段，输入单独的 `.` 结束。带 `> ` 的行会变成引用。
+
+脚本会自动写入 `data/posts.json` 并按日期排序。再 `git add/commit/push`，几分钟后 GitHub Pages 自动更新。
+
+如果你想手工编辑，也可以直接改 `data/posts.json`，字段格式与脚本写入一致。
 
 ## 部署到 GitHub Pages
 
