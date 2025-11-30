@@ -1,6 +1,6 @@
 # 日常留声 · 静态日记/博客
 
-一个仿照 https://cinya-ma-blog.vercel.app/ 的静态网站。包含侧边栏、标签过滤、全文搜索、按年份归档，以及独立的文章页面。纯前端实现，直接放在 GitHub Pages 上即可公开阅读，只有有仓库写权限的人能修改内容。
+一个仿照 https://cinyama.vercel.app/ 的静态网站。包含侧边栏、标签过滤、全文搜索、按年份归档，以及独立的文章页面。纯前端实现，直接放在 GitHub Pages 上即可公开阅读，只有有仓库写权限的人能修改内容。
 
 ## 快速预览
 
@@ -22,6 +22,7 @@
    - 会通过 `/api/posts` 提交到仓库并触发 Vercel 重新部署，几分钟后前台自动更新。
 
 安全说明：
+
 - 口令和 GitHub Token 只放在 Vercel 环境变量里，仓库和前端代码不会包含密钥。
 - 前端调用 API 时用 `Authorization: Bearer <ADMIN_TOKEN>`，请勿泄露口令；如有泄露，旋即在 Vercel 换一个新的 `ADMIN_TOKEN`。
 
